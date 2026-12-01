@@ -1,8 +1,4 @@
 import sys
-from typing import List,Tuple
-from functools import lru_cache,cache
-import math
-from aoc_utils.grid import Grid
 from collections import Counter
 
 debug = False
