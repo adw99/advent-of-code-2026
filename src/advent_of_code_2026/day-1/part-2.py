@@ -17,7 +17,6 @@ if __name__ == '__main__':
     top3 = counts.most_common()[-3:]
     total = 1
     for (num,count) in top3:
-        print(f"{num},{count}")
         total *= num
 
-    print(f"Total: {total}")
+    print(f"Result: {total}")

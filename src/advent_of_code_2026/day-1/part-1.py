@@ -19,4 +19,4 @@ if __name__ == '__main__':
     for (num,count) in top3:
         total *= num
 
-    print(f"Total: {total}")
+    print(f"Result: {total}")
