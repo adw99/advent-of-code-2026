@@ -8,7 +8,7 @@ from collections import Counter
 debug = False
 
 if __name__ == '__main__':
-    print(f"*** Everybody Codes 2025, Quest 19, Part 1 ***\n")
+    print(f"*** Advent of Code 2026, Day 1, Part 1 ***\n")
     fname = sys.argv[1] if len(sys.argv) >=2 else 'sample1.txt'
     if len(sys.argv) >=3:
         debug = True
