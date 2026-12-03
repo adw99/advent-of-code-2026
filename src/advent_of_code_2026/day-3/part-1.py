@@ -28,7 +28,7 @@ def find_squares(grid:Grid, pt: Tuple[int,int]) -> int:
 def solve(grid:Grid) -> int:
     result = 0
 
-    # Naive solution first - probably O(n^2)
+    # Naive solution first, but works pretty well on 141x141 grid 
     for y in range(grid.y()):
         for x in range(grid.x()):
             if grid.get(x,y) == '#':
