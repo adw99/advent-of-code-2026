@@ -6,46 +6,19 @@ from functools import cache, lru_cache
 debug = False
 order = "roygbv"
 
+@cache
 def repair_complex(line: str) -> Tuple[str,int]:
     # find first damaged position
     idx = line.find("?")
     prev_char = next_char = "x"
     oline = line
     line = line[:idx] + "x" + line[idx+1:]
-
-    
-    # find boundary conditions - what characters are before or after this ?
-    if idx == 0:
-        prev_char = line.rstrip('?')[-1] # last undamaged character at end of string
-    else:
-        prev_char = line[idx-1] # previous character in string - we are replacing ?'s in left-to-right fashion
-    
-    if idx == len(line.rstrip('?')) -1: # are we the last non-? character in string
-        next_char = line[0]
-    else:
-        next_char = next((char for char in line[idx+1:] if char.isalpha()), 'x') # find next alpha char in string
-
-
-    nc_idx = order.find(next_char)
-    pc_idx = order.find(prev_char)
-
-    if nc_idx==-1 or pc_idx==-1:
-        print(f"ERROR: {line}({idx}) -> {prev_char} / {next_char}")
-        raise RuntimeError(f"Invalid prev/next index: {pc_idx} / {nc_idx}")
-
+  
     score = len(line)+1
     best = line
-    choices = []
-
-    if nc_idx > pc_idx:
-        choices = list(range(pc_idx,nc_idx+1))
-    else:
-        choices = list(range(pc_idx,len(order))) + list(range(0,nc_idx+1))
-
-    print(f"r> {line} - {choices}")
 
 
-    for c in choices:
+    for c in range(len(order)):
         new_line = line[:idx] + order[c] + line[idx+1:]
 
         if '?' in new_line:
@@ -95,15 +68,10 @@ def solve(lines: List[str]) -> int:
     for index,l in enumerate(lines):
         nl = l
         if '?' in l:
-            (nl,cost) = repair(l)
-            if cost > len(l):
-                print(f"ERROR: {l} -> {cost}")
-            # elif cost == len(l):
-            #     print(f"*** {l} -> {nl} ({cost}) ??")
+            (_,cost) = repair(l)
         else:
             cost = min_repeating_pattern(l)
 
-        print(f"({index+1}){l} -> {cost}")
         result += cost
 
     return result
