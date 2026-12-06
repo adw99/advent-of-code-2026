@@ -26,8 +26,6 @@ def solve(buttons: List[dict], presses: int) -> int:
             # if the first button push isn't a number, we're just replicating a shorter sequence
             for b in button_list:
                 d2 = press_button(b,display)
-                # if debug:
-                #     print(f"({display}) -> ({d2}) ({b})")
                 display = d2
             val = display_to_num(display)
             if debug and val!=0:
@@ -52,8 +50,6 @@ def press_button(button: dict, display:str) -> str:
                 n = button["value"]
             else:
                 n = display + button["value"] 
-            # if debug:
-            #     print(f"number: {display} to {n}")
             return n
         case "math":
             dval = display_to_num(display)
@@ -63,8 +59,6 @@ def press_button(button: dict, display:str) -> str:
             val = int(button["value"])
             if op == "*":
                 n = dval * val
-                # if debug:
-                #     print(f"{dval} * {val} == {n}")
                 return num_to_display(n)
             elif op == '/':
                 return num_to_display( math.floor( dval/val) )
@@ -90,7 +84,7 @@ def press_button(button: dict, display:str) -> str:
 
 
 if __name__ == '__main__':
-    print(f"*** Advent of Code 2026, Day 4, Part 1 Take 2 ***\n")
+    print(f"*** Advent of Code 2026, Day 5, Part 1 ***\n")
     fname = sys.argv[1] if len(sys.argv) >=2 else 'sample1.txt'
     if len(sys.argv) >=3:
         debug = True
