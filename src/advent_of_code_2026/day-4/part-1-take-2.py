@@ -5,17 +5,8 @@ import itertools
 debug = False
 
 def test(line: str, subset: str) -> bool:
-    special = ["ggvr","ggvr","ggvx","ggvo","ggvo","ggvy","ggvy","ggvg","ggvg","ggvb","ggvb","ggvv","ggvv","grvr","rrvr"]
-
     t = (subset * (math.ceil( len(line)/len(subset) ) ))[:len(line)]
 
-    if debug:
-        print(f"*** ({subset}) --> {t}")
-
-    if debug and subset in special:
-        print(f"S?>> {t} vs {line}")
-
-    result = True
     for x in range(len(line)):
         if line[x]!= "?" and line[x] != t[x]:
             return False
@@ -34,7 +25,7 @@ def solve(lines: List[str]) -> int:
         if len(unique_letters) < 2:
             cost = 1
         else:
-            for x in range(1,len(line)):
+            for x in range(len(unique_letters),len(line)):
                 subset = line[:x]
 
                 if '?' in subset:
@@ -83,5 +74,4 @@ if __name__ == '__main__':
     lines = df.read().splitlines()
 
     result = solve(lines)
-
     print(f"Total cost: {result}")
