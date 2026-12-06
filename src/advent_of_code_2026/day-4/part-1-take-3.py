@@ -39,7 +39,7 @@ def solve(lines: List[str]) -> int:
 
 
 if __name__ == '__main__':
-    print(f"*** Advent of Code 2026, Day 4, Part 1 Take 2 ***\n")
+    print(f"*** Advent of Code 2026, Day 4, Part 1 Take 3 ***\n")
     fname = sys.argv[1] if len(sys.argv) >=2 else 'sample1.txt'
     if len(sys.argv) >=3:
         debug = True
