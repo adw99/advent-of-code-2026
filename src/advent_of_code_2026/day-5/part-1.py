@@ -1,6 +1,6 @@
 import sys, math
 import re
-from typing import List, Tuple, NamedTuple
+from typing import List
 import itertools
 
 debug = False
@@ -96,6 +96,8 @@ if __name__ == '__main__':
     buttons = [ ]
     for b in lines[0].split(" "):
         g = _rex.search(b)
+        if g is None or g[1] is None or len(g[1]) == 0:
+            raise ValueError(f"Bad file input: {b}")
         text = g[1]
         if len(text) == 1: 
             buttons.append( { "type": "number", "value": text, "raw": text})
