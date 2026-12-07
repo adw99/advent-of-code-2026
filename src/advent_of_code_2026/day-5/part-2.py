@@ -44,7 +44,8 @@ def solve(buttons: List[dict], max_length: int) -> int:
                 for b in buttons:
                     queue.append( (d2,b) )
 
-    print(f"Values: {list(values)}")
+    if debug:
+        print(f"Values: {list(values)}")    
     result = sum(list(values))
     return result
 
