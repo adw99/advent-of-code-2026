@@ -46,7 +46,6 @@ def solve(nodes: List, connections: dict) -> int:
         for dkm in dk_maps:
             dists.append( dkm[n])
         if dists[0] == dists[1] == dists[2] == dists[3]:
-            print(f">>> Equidistant node: {n}")
             result = n
 
     return result
@@ -73,7 +72,7 @@ if __name__ == '__main__':
             connections[c].add(first)
             nodes.add(c)
 
-    result = solve(nodes,connections)
+    result = solve(list(nodes),connections)
 
     print(f"Result: {result}")
 
