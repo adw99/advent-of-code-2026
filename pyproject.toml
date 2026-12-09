@@ -7,7 +7,9 @@ authors = [
     { name = "Aron Wallaker", email = "aron.wallaker@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "z3-solver>=5.5.0.0",
+]
 
 [project.scripts]
 advent-of-code-2026 = "advent_of_code_2026:main"

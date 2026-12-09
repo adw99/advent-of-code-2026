@@ -56,5 +56,3 @@ if __name__ == '__main__':
 
     print(f"Password: {result}")
 
-# abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
-# abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
