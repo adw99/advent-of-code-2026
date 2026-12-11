@@ -25,6 +25,10 @@ def solve(seed: str, start: int, length: int) -> str:
 
     if debug:
         print(f"Final string: {result}")
+        for c in list(seed):
+            indexes = [i for i, char in enumerate(result) if char == c]
+            print(f"{c} >> {indexes}")
+
     return result[start-1:start+length-1]
 
 if __name__ == '__main__':

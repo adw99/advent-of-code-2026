@@ -6,38 +6,62 @@ import re
 
 debug = False
 
+def len_after_loops(seed_length: int, loops: int) -> int:
+    if loops == 0:
+        return seed_length
+    
+    return seed_length + math.ceil(((loops*(loops+1))/2))
+
+def solve_loops(seed_length:int, limit: int) -> int:
+    # Length will be len(seed) + (n(n+1))2 after n loops (triangular number)
+    # use quadratic equation to find n, then round up
+
+    a = 1
+    b = 1
+    c = -2*(limit-seed_length)
+
+    part = math.sqrt(b**2 - ( 4*a*c ))
+    x1 = ( (-1*b) + part )/(2*a)
+    x2 = ( (-1*b) - part )/(2*a)
+
+    n = math.ceil(max(x1,x2))
+
+    return n
+
+def solve_letter(seed:str, pos:int) -> str:
+    if pos<0:
+        raise RuntimeError(f"Invalid character position: {pos}")
+
+    if pos<=len(seed):
+        return list(seed)[pos-1]
+
+    # how many iterations to get to this point (or higher)
+    n = solve_loops(len(seed), pos)
+    len_nmo = len_after_loops(len(seed), n-1)
+
+    delta = (pos-len_nmo)+1
+
+    if delta < 0:
+        raise RuntimeError(f"Invalid delta: {delta}")
+    # find position of character from last repetition
+    if len_nmo < 0:
+        raise RuntimeError(f"Invalid previous length: {len_nmo}")
+
+    index = n
+    prev_pos = index + (n-delta) + 1
+
+    return solve_letter(seed, prev_pos)
+
+
 def solve(seed: str, start: int, length: int) -> str:
     result = ""
 
-    result = seed
-    step = 0
-    index = 0
-    offset = 0
+    # we need letters from start to start+length
+    for n in range(start,start+length):
+        result += solve_letter(seed,n)
 
-    while (len(result)+offset)<start+length:
-        if step % 100 == 0:
-            print(f"Step {step}, offset({offset}) - length({len(result)}): {len(result)+offset}")
-        step += 1
-        p_start = 0
-        p_end = p_start + step
-        prefix = result[p_start:p_end]
-        index += step
-        if prefix == "":
-            raise RuntimeError(f"??? {index}:{step} -> {result}")
-        reversed = prefix[::-1]
-        # after each step, remove the first letter
-        result = (result + reversed)[1:]
-        offset += 1
+    return result
 
-        if debug:
-            print(f"{step} -> {reversed} : {result} ({offset})")
-
-    if debug:
-        print(f"Final string: {result}")
-
-    fstart = (start-1)-offset
-    fend = (start+length-1)-offset
-    return result[fstart:fend]
 
 if __name__ == '__main__':
     print(f"*** Advent of Code 2026, Day 8, Part 2 ***\n")
@@ -64,11 +88,11 @@ if __name__ == '__main__':
 
     start += 100000000000000
 
+    limit = start + length
+    
     print(f"Seed({seed}), start:{start}, length: {length}")
 
     result = solve(seed,start,length)
 
     print(f"Password: {result}")
 
-# 100000000000000
-#        60505508
