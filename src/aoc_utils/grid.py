@@ -1,4 +1,3 @@
-import copy
 import pickle
 
 # A grid class where the upper left hand corner of the grid is (0,0)
@@ -14,6 +13,8 @@ class Grid:
             raise ValueError(f"Inputs missing: {max_x} / {max_y} or {_grid}")
 
     def __eq__(self,other):
+        if other == None:
+            return False
         ym = len(self.grid)
         xm = len(self.grid[0])
         for y in range(ym):
@@ -41,21 +42,29 @@ class Grid:
     def copy(self):
         return self.pickle_copy()
 
-    def deep_copy(self):
-        _ng = copy.deepcopy(self.grid)
-        return Grid(_grid=_ng)
-    
-    def manual_copy(self):
-        _ng = [[' ' for _ in range(len(self.grid[0]))] for _ in range(len(self.grid))]
-        sample = self.grid[0][0]
-        use_copy = type(sample) is dict or type(sample) is list
-        for y in range(len(_ng)):
-            for x in range(len(_ng[0])):
-                if use_copy:
-                    _ng[y][x] = self.grid[y][x].copy()
-                else:
-                    _ng[y][x] = self.grid[y][x]
-        return Grid(_grid=_ng)
+    def find(self,val):
+        results = []
+        for y in range(self.x()):
+            for x in range(self.y()):
+                if self.grid[y][x] == val:
+                    results.append((x,y))
+        return results
+
+    def count(self,val):
+        result = 0
+        for y in range(self.x()):
+            for x in range(self.y()):
+                if self.grid[y][x] == val:
+                    result +=1
+        return result
+
+    def first(self,val):
+        for y in range(self.x()):
+            for x in range(self.y()):
+                if self.grid[y][x] == val:
+                    return (x,y)
+        return (-1,-1)
+
     
     def pickle_copy(self):
         _ng = pickle.loads(pickle.dumps(self.grid))
