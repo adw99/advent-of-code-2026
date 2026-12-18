@@ -44,8 +44,8 @@ class Grid:
 
     def find(self,val):
         results = []
-        for y in range(self.x()):
-            for x in range(self.y()):
+        for y in range(self.y()):
+            for x in range(self.x()):
                 if self.grid[y][x] == val:
                     results.append((x,y))
         return results
@@ -69,3 +69,11 @@ class Grid:
     def pickle_copy(self):
         _ng = pickle.loads(pickle.dumps(self.grid))
         return Grid(_grid=_ng)
+
+    def print(self):
+        for y in range(self.y()):
+            for x in range(self.x()):
+                print( self.grid[y][x], end="" ) 
+            print(' ')
+        print(' ')
+    
