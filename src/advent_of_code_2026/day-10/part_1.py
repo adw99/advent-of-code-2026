@@ -67,7 +67,8 @@ def manhattan_distances(p1:Tuple[int,int],p2:Tuple[int,int]) -> int:
     return abs(p1[0]-p2[0]) + abs(p1[1]-p2[1])
 
 def solve_grid(grid:Grid) -> int:
-    grid.print()
+    if debug:
+        grid.print()
     
     robots = grid.find('@')
     shelters = grid.find('S')
@@ -80,7 +81,8 @@ def solve_grid(grid:Grid) -> int:
             if distances[s] != math.inf:
                 opts.append((index,distances[s]))
         options.append(opts)
-    print(f"Robot-shelter options: {robots} - {options}")
+    if debug:
+        print(f"Robot-shelter options: {robots} - {options}")
 
 
     result = 0
