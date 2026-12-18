@@ -1,8 +1,9 @@
 import sys, math
 from typing import List, Tuple
-from collections import defaultdict
 from collections import deque
 from aoc_utils.grid import Grid
+from itertools import combinations
+from functools import cache
 
 debug = False
 
@@ -106,33 +107,19 @@ def cost(grid:Grid) -> int:
 
     return total
 
+@cache
+def find_connection_by_neighbors(nl: Tuple[str,str])-> str:
+    for c in connections.keys():
+        if connections[c][nl[0]] and connections[c][nl[1]]:
+            return c
+    raise RuntimeError(f"Could not find connection for {nl}")
 
-def count_broken__traces(g:Grid) -> int:
-    total = 0
-    for y in range(grid.y()):
-        for x in range(grid.x()):
-            if grid.get(x,y) == ".":
-                total += 1
-
-    return total
-
-def count_obstructions(g:Grid) -> int:
-    total = 0
-    for y in range(grid.y()):
-        for x in range(grid.x()):
-            if grid.get(x,y) == "#":
-                total += 1
-
-    return total
-
-def find_connection_by_neighbors(n_list):
-    if len(n_list) != 2:
-        return None
-    else:
-        for c in connections.keys():
-            if connections[c][n_list[0]] and connections[c][n_list[1]]:
-                return c
-
+@cache
+def find_direction(delta: Tuple[int,int]) -> str|None:
+    for n in neighbors.keys():
+        if neighbors[n]["delta"] == delta:
+            return n
+    return None
 
 def find_trace(g2:Grid, x:int, y:int) -> str|None:
     result = None
@@ -150,7 +137,7 @@ def find_trace(g2:Grid, x:int, y:int) -> str|None:
                 ns.append(nt)
     if len(pos_n) == 2:
         # find the connection that matches
-        return find_connection_by_neighbors(pos_n)
+        return find_connection_by_neighbors((pos_n[0],pos_n[1]))
     # if more than 2 adjacent non-obstruction squares, see if there are 2 non-damaged ones
     if len(pos_n)>2:
         p2 = []
@@ -158,7 +145,7 @@ def find_trace(g2:Grid, x:int, y:int) -> str|None:
             if ns[index] != '.':
                 p2.append(n)
         if len(p2)==2:
-            return find_connection_by_neighbors(p2)
+            return find_connection_by_neighbors( (p2[0],p2[1]))
 
     return result
 
@@ -168,58 +155,24 @@ def find_incoming_connections(g2: Grid,x: int,y:int) -> List[str]:
         n = neighbors[nk]
         (dx,dy) = n["delta"]
         (nx,ny) = (x+dx,y+dy)
-        if 0 <= nx < g2.x() and 0<= ny < grid.y():
+        if 0 <= nx < g2.x() and 0<= ny < g2.y():
             nc = g2.get(nx,ny)
             if nc != "." and nc !='#':
                 if connections[nc][n["opp"]]:
                     trace_dir.append(nk)
     return trace_dir
 
-def find_adjacent_obstructions(g2:Grid, x:int, y:int) -> List[str]:
-    obs_dir = []
-    for nk in neighbors.keys():
-        n = neighbors[nk]
-        (dx,dy) = n["delta"]
-        if 0 <= x+dx < g2.x() and 0<= y+dy < grid.y():
-            nc = grid.get(x+dx,y+dy)
-            if nc =='#':
-                obs_dir.append(nk)
-    return obs_dir
-
-
-
-def dfs(grid:Grid, pos: Tuple[int,int], prev: Tuple[int,int], visited: List[Tuple[int,int]], dist: int) -> int:
-    result = -1
-    (x,y) = pos
-    val = grid.get(x,y)
-    if val != '.' and val != '#':
-        c = connections[val]
-        for nk in neighbors:
-            if c[nk]:
-                nb = neighbors[nk]
-                (dx,dy) = nb["delta"]
-                (nx,ny) = (x+dx,y+dy)
-                if 0<= nx < grid.x() and 0<= ny < grid.y() and (nx,ny) != prev and grid.get(nx,ny) != '#':
-                    if (nx,ny) in visited:
-                        return dist+1
-                    else:
-                        v2 = visited.copy()
-                        v2.append( (nx,ny))
-                        return dfs(grid,(nx,ny),pos,v2,dist+1)
-
-    return result
-
 MAGIC_NUMBER = 0
 MAX_CYCLE = 0
 FIRST_BROKEN = (-1,-1)
 
-def check_for_cycle_2(grid:Grid, pos:Tuple[int,int]) -> int:    
+def check_for_cycle(grid:Grid, pos:Tuple[int,int]) -> Tuple[int,Tuple[int,int]]:    
 
     end_characters = ['.','#']
     (x,y) = pos
     val = grid.get(x,y)
     if val in end_characters:
-        return -1
+        return (-1,(x,y))
 
     queue = deque()
     visited = [pos]
@@ -231,45 +184,153 @@ def check_for_cycle_2(grid:Grid, pos:Tuple[int,int]) -> int:
     while len(queue)>0:
         next = queue.popleft()
         (nx,ny) = next
-        n_val = grid.get(nx,ny)
-        if n_val in end_characters:
-            return -1
-        cons = connections[n_val]["con"]
-        for c in cons:
-            (dx,dy) = neighbors[c]["delta"]
-            (tx,ty) = (nx+dx,ny+dy)
-            if (tx,ty) != prev:
-                if (tx,ty) in visited:
-                    return len(visited)+1
-                else:
-                    queue.append( (tx,ty) )
-                    visited.append( (nx,ny))
-                    prev = (nx,ny)
-                    break
+        if 0 <= nx < grid.x() and 0<= ny < grid.y():
+            n_val = grid.get(nx,ny)
+            if n_val in end_characters:
+                return (-1,prev)
+            cons = connections[n_val]["con"]
+            for c in cons:
+                (dx,dy) = neighbors[c]["delta"]
+                (tx,ty) = (nx+dx,ny+dy)
+                if (tx,ty) != prev:
+                    if (tx,ty) in visited:
+                        return (len(visited)+1,prev)
+                    else:
+                        queue.append( (tx,ty) )
+                        visited.append( (nx,ny))
+                        prev = (nx,ny)
+                        break
 
-    return -1
+    return (-1,prev)
 
-def check_for_cycle(grid:Grid, pos:Tuple[int,int]) -> int:    
-    global MAX_CYCLE
-    visited = [pos]
-    cycle_length = dfs(grid, pos, (-1,-1), visited, 0)
-    if cycle_length>MAX_CYCLE:
-        MAX_CYCLE = cycle_length    
+def find_adjacent(grid:Grid, pos:Tuple[int,int], val: str) -> List[str]:
+    result = []
+    (x,y) = pos
+    for n in neighbors.keys():
+        (dx,dy) = neighbors[n]["delta"]
+        (nx,ny) = (x+dx,y+dy)
+        if 0<= nx < grid.x() and 0<= ny < grid.y():
+            if grid.get(nx,ny) == val:
+                result.append(n)
+    return result
 
-    return cycle_length
+def solve3_tree(grid:Grid, pos:Tuple[int,int], prev:Tuple[int,int]) -> Grid|None:
+    g2 = solve_1(grid)
 
-def find_first_broken_trace(grid:Grid) -> Tuple[int,int]:
-    for y in range(grid.y()):
-        for x in range(grid.x()):
-            if grid.get(x,y) == '.':
-                return (x,y)
-    return (-1,-1)
+
+    (x,y) = pos
+    (px,py) = prev
+    (dx,dy) = (x-px,y-py)
+    prev_dir = find_direction( (dx,dy) )
+    if prev_dir==None:
+        raise RuntimeError(f"Could not find direction for ({dx},{dy})")
+    back_dir = neighbors[prev_dir]["opp"]
+    cons = [p for p in find_incoming_connections(g2,x,y) if p!=back_dir]
+
+    if debug:
+        print(f"S3T>> {prev} - {pos} ({prev_dir}/{back_dir}) -> {cons}")
+
+    if len(cons)>1:
+        print_grid(g2)
+        if debug:
+            print(f"Invalid position ? {pos} - {len(cons)} incoming connections")
+        return None
+    elif len(cons) == 1:
+        # if there's an incoming connection, we need to connect to it
+        new_val = find_connection_by_neighbors( (back_dir,cons[0]))
+        g2.set(x,y,new_val)
+        (cc,last) = check_for_cycle(g2,pos)
+        if 0 <= cc < MAGIC_NUMBER:
+            return None
+        else:
+            if cc == MAGIC_NUMBER:
+                return g2
+            else:
+                # we connected our partial circuit to another circuit, need to pick up from the end of the merged circuit
+                (lx,ly) = last
+                val = g2.get(lx,ly)
+                cons = connections[val]["con"]
+                # two options, one will be the prev node in partial circuit, the other should be an '.'
+                next = (-1,-1)
+                for c in cons:
+                    (dx,dy) = neighbors[c]["delta"]
+                    (nx,ny) = (lx+dx,ly+dy)
+                    if g2.get(nx,ny) == ".":
+                        next = (nx,ny)
+                if debug:
+                    print(f"Merged circuits, jumping from {pos} to {last}/{next}")
+                return solve3_tree(g2,next,last)
+
+    else:
+        # Most common case, we have an incoming connection, try to connect to all adjacent broken traces
+        adj_bt = find_adjacent(g2,pos,".")
+
+        if len(adj_bt) == 0:
+            return None
+        for next_dir in adj_bt:
+            new_val = find_connection_by_neighbors( (back_dir,next_dir))
+            if debug:
+                print(f">>> {prev_dir} -> {next_dir} = {new_val}")
+            g2.set(x,y,new_val)
+            (dx,dy) = neighbors[next_dir]["delta"]
+            g3 = solve3_tree(g2,(x+dx,y+dy),pos)
+            if g3 != None and g3.count('.') == 0:
+                return g3   
+    return g2
+
+def find_start(grid:Grid) -> Tuple[int,int]:
+    x=0
+    y=0
+    found = False
+    while not found:
+        val = grid.get(x,y)
+        if val != '#':
+            found = True
+        else:
+            x += 1
+    return(x,y)
+# Next idea - start at 0,0, go right - follow the circuit until it ends, then recurse from there, alwauys
+# extending from that sub-circuit
+def solve_3(grid:Grid) -> Grid|None:
+    g2 = grid
+
+    (x,y) = find_start(g2)
+    if debug:
+        print(f"Starting from ({x},{y})")
+    # start in the top right corner, follow the partial circuit to its end
+    (_,last) = check_for_cycle(g2,(x,y))
+    if debug:
+        print_grid(g2)
+        print(f"Last pt of circuit: {last}")
+    (lx,ly) = last
+    val = g2.get(lx,ly)
+    cons = connections[val]["con"]
+    # two options, one will be the prev node in partial circuit, the other should be an '.'
+    next = (-1,-1)
+    for c in cons:
+        (dx,dy) = neighbors[c]["delta"]
+        (nx,ny) = (lx+dx,ly+dy)
+        if g2.get(nx,ny) == ".":
+            next = (nx,ny)
+    if next == (-1,-1):
+        print_grid(g2)
+        raise RuntimeError(f"Could not find an adjacent broken trace? {next}")
+
+    g3 = solve3_tree(g2,next,last)
+    if g3:
+        broken = g3.count('.')
+        if broken>0:
+            print(f"Warning: solved completed with {broken} broken traces remaining")
+        return g3
+    else:
+        raise RuntimeWarning(f"Could not complete circuit")
+
 
 def solve_2(grid:Grid) -> Grid:
     g2 = grid.copy()
 
-    (x,y) = find_first_broken_trace(g2)
-    if x==-1 and y==-1:
+    (x,y) = g2.first(".")
+    if (x,y) == (-1,-1):
         if debug:
             print_grid(g2)
         return g2
@@ -288,22 +349,21 @@ def solve_2(grid:Grid) -> Grid:
         return g2
     pos_connections = []
     if len(trace_dir) == 1:
-        pos_connections = [k for k in connections.keys() if connections[k][trace_dir[0]] == True and k != '#']
+        open = find_adjacent(g2,(x,y),".")
+        td = trace_dir[0]
+        pos_connections = []
+        for o in open:
+            pos_connections.append( find_connection_by_neighbors( (td,o)))
     elif len(trace_dir) == 2:
         t = find_trace(g2,x,y)
         if t:
             pos_connections.append(t)
     else:
-        obs_dir = find_adjacent_obstructions(g2,x,y)
-        for k in connections.keys():
-            if k!= '#':
-                con = connections[k]
-                good = True
-                for od in obs_dir:
-                    if con[od]:
-                        good = False
-                if good:
-                    pos_connections.append(k)
+        spots = find_adjacent(g2,(x,y),".")
+        cons = list(combinations(spots,2))
+        for c in cons:
+            (c1,c2) = c
+            pos_connections.append( find_connection_by_neighbors( (c1,c2)))
 
         if(x,y) == FIRST_BROKEN:        
             print(f"S2>> ({x},{y}) -> pc = {pos_connections}")
@@ -313,16 +373,17 @@ def solve_2(grid:Grid) -> Grid:
             print(f"S2> First broken: {index} of {len(pos_connections)}")
         g2.set(x,y,pc)
         # check for a partial circuit - not allowed
-        cycle_len = check_for_cycle(g2,(x,y))
+        (cycle_len,_) = check_for_cycle(g2,(x,y))
         if cycle_len == MAGIC_NUMBER:
-            return g2
-        elif cycle_len == -1: # no cycles
+            return g2   
+        elif cycle_len == -1:
             g3 = solve_2(g2)
-            cycle_len = check_for_cycle(g3,(x,y))
+            (cycle_len,_) = check_for_cycle(g3,(x,y))
             if cycle_len == MAGIC_NUMBER:
                 return g3
 
     return g2
+
 
 
 def solve_1(grid:Grid) -> Grid:
@@ -363,18 +424,23 @@ if __name__ == '__main__':
     if debug:
         print(f"Grid is {grid.x()} by {grid.y()}")
 
-    MAGIC_NUMBER = ( grid.x() * grid.y() ) - count_obstructions(grid)
+    MAGIC_NUMBER = ( grid.x() * grid.y() ) - grid.count("#")
 
     g2 = solve_1(grid)
 
     if debug:
-        print(f"After first solve, grid has {count_obstructions(g2)} obstructions and {count_broken__traces(g2)} broken traces left.")
+        print(f"After first solve, grid has {g2.count("#")} obstructions and {g2.count(".")} broken traces left.")
 
-    FIRST_BROKEN = find_first_broken_trace(g2)
+    FIRST_BROKEN = g2.first(".")
+
     print(f"First broken trace: { FIRST_BROKEN}")
-    g2 = solve_2(g2)
-    print_grid(g2)
-
-    result = cost(g2)
-
-    print(f"Cost to print: {result}")
+    limit = g2.count(".")
+    print(f"Broken traces to fix: {limit}")
+    sys.setrecursionlimit(limit+100)
+    g2 = solve_3(g2)
+    if g2:       
+        print_grid(g2)
+        broken = g2.count(".")
+        print(f"WARN: There are still {broken} broken traces left.")
+        result = cost(g2)
+        print(f"Cost to print: {result}")
