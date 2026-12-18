@@ -5,28 +5,9 @@ from aoc_utils.grid import Grid
 
 debug = False
 
-directions = {
-    "up": {
-        "delta": (0,-1),
-        "opp": "down",
-    },
-    "down": {
-        "delta": (0,1),
-        "opp": "up",
-    },
-    "left": {
-        "delta": (-1,0),
-        "opp": "right",
-    },
-    "right": {
-        "delta": (1,0),
-        "opp": "left",
-    }
-}
-
+directions = [ (0,-1),(0,1),(-1,0),(1,0) ]
 
 def run_dijkstra(grid:Grid, start:Tuple[int,int]) -> dict:
-
     distances = defaultdict(lambda: math.inf)
     distances[start] = 0
     queue  = deque()
@@ -36,8 +17,8 @@ def run_dijkstra(grid:Grid, start:Tuple[int,int]) -> dict:
         dist = distances[node]
         d2 = dist + 1
         (x,y) = node
-        for dir in directions.keys():
-            (dx,dy) = directions[dir]["delta"]
+        for dir in directions:
+            (dx,dy) = dir
             (nx,ny) = (x+dx,y+dy)
             if 0 <= nx < grid.x() and 0<= y <grid.y():
                 neighbor = (nx,ny)
@@ -46,7 +27,6 @@ def run_dijkstra(grid:Grid, start:Tuple[int,int]) -> dict:
                     if d2<distances[neighbor]:
                         distances[neighbor]= d2
                         queue.append(neighbor)
-
     if debug:
         print(f"Dijkstra({start}) -> {distances}")
 
@@ -58,7 +38,6 @@ def solve_grid(grid:Grid) -> int:
     
     robots = grid.find('@')
     shelters = grid.find('S')
-
     options = []
     for r in robots:
         opts = []
@@ -70,7 +49,6 @@ def solve_grid(grid:Grid) -> int:
     if debug:
         print(f"Robot-shelter options: {robots} - {options}")
 
-
     result = 0
     for o in options:
         if len(o) == 1:
@@ -78,7 +56,6 @@ def solve_grid(grid:Grid) -> int:
             result += dist
         else:
             raise RuntimeError(f"Robot can reach two shelters: {options}")
-
     return result
 
 if __name__ == '__main__':
