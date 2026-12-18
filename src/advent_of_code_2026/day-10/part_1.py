@@ -1,6 +1,5 @@
 import sys, math
 from typing import List, Tuple
-from collections import defaultdict
 from collections import deque, defaultdict
 from aoc_utils.grid import Grid
 
@@ -24,16 +23,6 @@ directions = {
         "opp": "left",
     }
 }
-
-def build_grid(lines: List[str]) -> Grid:
-    grid = Grid(max_x=len(lines[0]), max_y=len(lines))
-
-    for y in range(len(lines)):
-        r = lines[y]
-        if len(r.strip())>0:
-            for x in range(len(r)):
-                grid.set(x,y,r[x])
-    return grid
 
 
 def run_dijkstra(grid:Grid, start:Tuple[int,int]) -> dict:
@@ -62,9 +51,6 @@ def run_dijkstra(grid:Grid, start:Tuple[int,int]) -> dict:
         print(f"Dijkstra({start}) -> {distances}")
 
     return distances
-
-def manhattan_distances(p1:Tuple[int,int],p2:Tuple[int,int]) -> int:
-    return abs(p1[0]-p2[0]) + abs(p1[1]-p2[1])
 
 def solve_grid(grid:Grid) -> int:
     if debug:
@@ -115,8 +101,6 @@ if __name__ == '__main__':
     if len(curr_section)>0:
         sections.append(curr_section)
 
-    grids=[build_grid(s) for s in sections]
+    grids=[Grid.from_lines(s) for s in sections]
     results =[solve_grid(g) for g in grids]
     print(f"Grid results: {results} = {math.prod(results)}")
-
-

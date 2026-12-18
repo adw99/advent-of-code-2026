@@ -1,4 +1,5 @@
 import pickle
+from typing import List
 
 # A grid class where the upper left hand corner of the grid is (0,0)
 # x goes up to the right, y goes up as you go down
@@ -76,4 +77,16 @@ class Grid:
                 print( self.grid[y][x], end="" ) 
             print(' ')
         print(' ')
-    
+
+
+    @staticmethod
+    def from_lines(lines: List[str]) -> "Grid":
+        grid = Grid(max_x=len(lines[0]), max_y=len(lines))
+
+        for y in range(len(lines)):
+            r = lines[y]
+            if len(r.strip())>0:
+                for x in range(len(r)):
+                    grid.set(x,y,r[x])
+        return grid
+
